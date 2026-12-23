@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220">
+  <!-- Eigene Beispiel-Bildfolge für endlaser: Hampelmann, Bild 6 von 12. -->
+  <circle cx="100" cy="80.4" r="16" fill="none" stroke="#ffe000" stroke-width="2"/>
+  <polyline points="72.9,63.7 100.0,98.4 127.1,63.7" fill="none" stroke="#00c0ff" stroke-width="2"/>
+  <polyline points="67.7,189.2 100.0,148.4 132.3,189.2" fill="none" stroke="#ff4080" stroke-width="2"/>
+  <line x1="100" y1="96.4" x2="100" y2="148.4" stroke="#00ff80" stroke-width="2"/>
+</svg>

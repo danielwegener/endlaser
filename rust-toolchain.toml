@@ -1,0 +1,6 @@
+# rustup reads this file and fetches whatever is missing on the first cargo
+# command.
+[toolchain]
+channel = "stable"
+profile = "minimal"
+components = ["clippy"]

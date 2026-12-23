@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- packaging/macos.sh fills in @VERSION@ and @MACOS@. -->
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>endlaser</string>
+    <key>CFBundleDisplayName</key>
+    <string>endlaser</string>
+    <key>CFBundleIdentifier</key>
+    <string>io.github.danielwegener.endlaser</string>
+    <key>CFBundleExecutable</key>
+    <string>endlaser</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>@VERSION@</string>
+    <key>CFBundleVersion</key>
+    <string>@VERSION@</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>de</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>@MACOS@</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.music</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <!-- Without these texts macOS refuses to let the app hear anything or find a laser. -->
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>endlaser hört auf die Musik, die dein Mac spielt, und macht daraus die Lasershow.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>endlaser sucht deine LaserCubes im lokalen Netzwerk und schickt ihnen die Lasershow.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>endlaser hört über das Mikrofon oder einen anderen Eingang auf die Musik und macht daraus die Lasershow.</string>
+</dict>
+</plist>

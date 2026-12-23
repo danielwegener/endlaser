@@ -1,0 +1,9 @@
+/target
+/dist
+/.claude/worktrees
+/.claude/settings.local.json
+.DS_Store
+# Pictures the README does not use. They stay on this computer only.
+/docs/fx-*.gif
+/docs/preview.png
+/docs/text-words.gif

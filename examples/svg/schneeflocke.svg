@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200">
+  <!-- Eigene Beispielgrafik für endlaser: Schneeflocke mit deklarativer
+       Animation (SMIL). Die Flocke dreht sich in 4 s um ein Sechstel; weil
+       sie sechsfach symmetrisch ist, schließt die Schleife nahtlos. -->
+  <g fill="none" stroke="#60c8ff" stroke-width="2">
+    <animateTransform attributeName="transform" type="rotate" from="0" to="60" dur="4s" repeatCount="indefinite"/>
+    <animate attributeName="stroke" values="#60c8ff;#ffffff;#60c8ff" dur="4s" repeatCount="indefinite"/>
+    <polyline points="0,-22 0,-52 -14,-66 0,-52 14,-66 0,-52 0,-80"/>
+    <polyline points="0,-22 0,-52 -14,-66 0,-52 14,-66 0,-52 0,-80" transform="rotate(60)"/>
+    <polyline points="0,-22 0,-52 -14,-66 0,-52 14,-66 0,-52 0,-80" transform="rotate(120)"/>
+    <polyline points="0,-22 0,-52 -14,-66 0,-52 14,-66 0,-52 0,-80" transform="rotate(180)"/>
+    <polyline points="0,-22 0,-52 -14,-66 0,-52 14,-66 0,-52 0,-80" transform="rotate(240)"/>
+    <polyline points="0,-22 0,-52 -14,-66 0,-52 14,-66 0,-52 0,-80" transform="rotate(300)"/>
+  </g>
+  <polygon points="0,-14 12.1,-7 12.1,7 0,14 -12.1,7 -12.1,-7" fill="none" stroke="#ffffff" stroke-width="2">
+    <animateTransform attributeName="transform" type="scale" values="1;1.5;1" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1" dur="2s" repeatCount="indefinite"/>
+  </polygon>
+</svg>

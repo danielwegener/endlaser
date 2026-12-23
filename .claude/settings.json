@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/safety.lock)",
+      "Bash(cargo run --bin freigabe:*)",
+      "Bash(cargo run --release --bin freigabe:*)",
+      "Bash(git commit --no-verify:*)"
+    ],
+    "ask": [
+      "Edit(/src/safety.rs)",
+      "Edit(/src/safety_tests.rs)",
+      "Edit(/src/zone_dialog.rs)",
+      "Edit(/src/guard.rs)",
+      "Edit(/src/bin/freigabe.rs)",
+      "Bash(git push:*)"
+    ]
+  }
+}

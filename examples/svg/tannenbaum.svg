@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240">
+  <!-- Eigene Beispielgrafik für endlaser. -->
+  <polygon points="100,22 106,40 125,40 110,51 116,69 100,58 84,69 90,51 75,40 94,40" fill="none" stroke="#ffd000" stroke-width="2"/>
+  <path d="M100 62 L140 112 L120 112 L156 160 L132 160 L170 208 L30 208 L68 160 L44 160 L80 112 L60 112 Z" fill="none" stroke="#00d050" stroke-width="2"/>
+  <rect x="88" y="208" width="24" height="24" fill="none" stroke="#c06020" stroke-width="2"/>
+  <circle cx="92" cy="130" r="6" fill="#ff2020"/>
+  <circle cx="118" cy="176" r="6" fill="#2060ff"/>
+  <circle cx="78" cy="186" r="6" fill="#ff2020"/>
+</svg>

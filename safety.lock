@@ -1,0 +1,11 @@
+# endlaser: Freigabe der Sicherheitsdateien.
+# Diese Datei schreibt nur `cargo run --bin freigabe`, und das startet nur ein Mensch.
+# Nicht von Hand ändern. Coding-Agenten: nicht anfassen, siehe AGENTS.md.
+freigegeben-von: NIEMAND
+freigegeben-am: -
+grund: Ausgangsstand, vom Agenten angelegt; die Freigabe durch einen Menschen steht aus
+c7365a6622a81c70589bd64e60b93f69c624733bb720d0a626a8a3354b1eeab0  src/safety.rs
+a4ecdbb4203bbb1ebbf9d70275d9ad7d1fc4350337b246254c0a7e66d56b8d89  src/safety_tests.rs
+05d0f187dae822e17c21748b7b2e7f3ec3a63555e8baac9b8bb54a5cac9ca26b  src/zone_dialog.rs
+69c30220cb6c663d6cf681e2afdec8b05b1e83e4504010882af97818103f0f24  src/guard.rs
+d7d602efcf92e9205f23ac4974403dfed83e57445deaf1ae7727aa862f76ac18  src/bin/freigabe.rs

@@ -1,0 +1,27 @@
+# Builds and checks every uploaded version on GitHub, for Mac and Windows at
+# the same time. The finished programs can then be downloaded from the run.
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup component add clippy
+      - run: sh check.sh
+      - run: cargo build --release --bin endlaser
+      - uses: actions/upload-artifact@v4
+        with:
+          name: endlaser-${{ matrix.os }}
+          path: |
+            target/release/endlaser
+            target/release/endlaser.exe

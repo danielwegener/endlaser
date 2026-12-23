@@ -1,0 +1,4 @@
+# Scripts need the same line endings everywhere, also on Windows.
+*.sh text eol=lf
+.githooks/* text eol=lf
+*.ps1 text eol=crlf

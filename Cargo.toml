@@ -1,0 +1,39 @@
+[package]
+name = "endlaser"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+default-run = "endlaser"
+license = "Apache-2.0"
+description = "Generative, music-driven laser shows"
+
+[dependencies]
+anyhow = "1.0.105"
+cpal = "0.18.2"
+crossbeam-channel = "0.5.17"
+ctrlc = { version = "3.5.4", features = ["termination"] }
+eframe = "0.38.1"
+gif = "0.14.2"
+memmap2 = "0.9.12"
+midir = "0.11.2"
+parking_lot = "0.13.0"
+png = "0.18.1"
+rustfft = "6.4.1"
+svgtypes = "0.16"
+symphonia = { version = "0.6.1", features = ["mp3", "aac", "isomp4", "flac", "wav", "pcm"] }
+ttf-parser = "0.25.1"
+usvg = { version = "0.51.0", default-features = false }
+
+# Everyday building: our own code is not optimised, so a change is built in
+# seconds. The libraries are optimised once and then kept, so the app still
+# runs smoothly without `--release`.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# The safety tests run every effect in many zones; a little optimisation
+# keeps `cargo test` quick.
+[profile.test]
+opt-level = 1

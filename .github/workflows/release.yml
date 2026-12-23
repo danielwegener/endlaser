@@ -1,0 +1,90 @@
+# Makes the downloads for https://github.com/danielwegener/endlaser/releases.
+# Runs when a version tag such as v0.1.0 is uploaded: checks everything, builds
+# the app for Mac and Windows, and publishes both with the CHANGELOG.md text of
+# that version. If any step fails, nothing is published.
+name: Release
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  version:
+    name: Tag, Cargo.toml and CHANGELOG.md agree
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compare
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but Cargo.toml says $version."
+            exit 1
+          fi
+          sh packaging/release-notes.sh "$version"
+
+  mac:
+    name: Mac (Apple silicon and Intel in one app)
+    needs: version
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable && rustup component add clippy
+      - run: sh check.sh
+      - run: sh packaging/macos.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac
+          path: dist/*.zip
+          if-no-files-found: error
+
+  windows:
+    name: Windows
+    needs: version
+    runs-on: windows-latest
+    env:
+      TARGET: x86_64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable && rustup component add clippy
+      - run: sh check.sh
+      # crt-static: runs without Microsoft's C++ runtime being installed.
+      # SUBSYSTEM:WINDOWS: no black console window behind the app.
+      - name: Build
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: >-
+          cargo rustc --release --locked --bin endlaser --target "$TARGET" --
+          -C link-arg=/SUBSYSTEM:WINDOWS -C link-arg=/ENTRY:mainCRTStartup
+      - name: Name it after the version
+        run: |
+          mkdir -p dist
+          cp "target/$TARGET/release/endlaser.exe" "dist/endlaser-${GITHUB_REF_NAME#v}-windows.exe"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist/*.exe
+          if-no-files-found: error
+
+  publish:
+    name: Publish
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sh packaging/release-notes.sh "${GITHUB_REF_NAME#v}" > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.exe LICENSE \
+            --verify-tag --title "endlaser ${GITHUB_REF_NAME#v}" --notes-file notes.md
