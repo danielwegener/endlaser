@@ -8,6 +8,7 @@ use crate::analysis::{AudioFeatures, SPECTRUM_BANDS, WAVE_POINTS};
 use crate::font::TextLayouts;
 use crate::laser::{Rgb, Stroke};
 use crate::matrix::{BitStream, BulletTime, CodeRain, GridFlight, Terminal};
+use crate::flight::ValleyFlight;
 use crate::neon::LightTrails;
 use crate::svg::Artwork;
 use crate::title::TitleCard;
@@ -143,6 +144,7 @@ pub fn all_effects() -> Vec<Box<dyn Effect>> {
         Box::new(GridFlight::default()),
         Box::new(BulletTime),
         Box::new(LightTrails::default()),
+        Box::new(ValleyFlight::default()),
         Box::new(TextEffect),
         Box::new(Terminal),
         Box::new(TitleCard::default()),

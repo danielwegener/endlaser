@@ -9,6 +9,7 @@ pub mod app;
 pub mod audio;
 pub mod decode;
 pub mod effects;
+pub mod flight;
 pub mod font;
 #[cfg(test)]
 mod guard;
