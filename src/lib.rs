@@ -33,4 +33,5 @@ pub mod smil;
 pub mod splash;
 pub mod svg;
 pub mod title;
+pub mod trench;
 pub mod zone_dialog;

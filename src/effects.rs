@@ -12,6 +12,7 @@ use crate::flight::ValleyFlight;
 use crate::neon::LightTrails;
 use crate::svg::Artwork;
 use crate::title::TitleCard;
+use crate::trench::TrenchRun;
 
 /// The eight live parameters, 0..1 each. MIDI knobs map onto these.
 #[derive(Clone, Copy, Debug)]
@@ -145,6 +146,7 @@ pub fn all_effects() -> Vec<Box<dyn Effect>> {
         Box::new(BulletTime),
         Box::new(LightTrails::default()),
         Box::new(ValleyFlight::default()),
+        Box::new(TrenchRun::default()),
         Box::new(TextEffect),
         Box::new(Terminal),
         Box::new(TitleCard::default()),

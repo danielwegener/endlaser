@@ -36,7 +36,7 @@ How the app's own protection works is described under [Safety](#safety).
 
 - **Audio:** system sound by loopback (Mac and Windows, no extra driver), any input, or a built-in demo beat.
 - **Analysis:** energy in bass, mids and highs, onsets, tempo (BPM), a beat clock that lines up with the kick drum, and an estimate of the first beat of the bar.
-- **Effects:** 23 of them, see [the list below](#effects).
+- **Effects:** 24 of them, see [the list below](#effects).
 - **SVG import:** one SVG file as artwork, an animated SVG (SMIL), or a folder of SVG files as a looping image sequence. In the app, drag and drop it into the window. Only geometry is read, nothing is executed (see below).
 - **Text in real fonts:** any installed TrueType or OpenType font (.ttf, .otf, .ttc) or a font file. The laser draws the outlines of the letters. Three modes: whole text, one word per beat, wave.
 - **Matrix look:** a switch that turns every effect phosphor green.
@@ -115,6 +115,7 @@ On a Mac, macOS asks for permission to record audio the first time the app liste
 | Zeitlupe | A shot in slow motion that leaves rings in the air |
 | Lichtbahnen | A neon arena in 3D |
 | 3D-Gitterflug | A flight through a winding valley between wireframe mountains |
+| Grabenflug | An attack run in the look of old arcade games: a sphere, a trench, a missile, a bang |
 | Text | Your own text: whole, word by word, or as a wave |
 | Terminal | Your own text, typed with a block cursor |
 | Titel | A title sequence for your own text |
@@ -124,6 +125,7 @@ On a Mac, macOS asks for permission to record audio the first time the app liste
 - **Matrix style:** Code-Regen, Binär-Strom, Gitterflug, Zeitlupe and Terminal are always green. The glyphs are invented: each is one line through a 3×4 grid.
 - **Lichtbahnen:** runners pull walls of light across a floor grid and turn at right angles on the beat while the camera circles the scene (speed and direction are on the rotation knob). Two runners in opposite colours, three from three quarters complexity. The colours stay put when the auto mode changes colour.
 - **3D-Gitterflug:** the mountains rise with the bass and jump on the beat, and hide what is behind them. The rotation knob sets how far the flight leans into the bends. From half complexity a sun stands on the horizon; from three quarters there are more mountains, at 30 instead of 60 Hz.
+- **Grabenflug:** a story in 32 beats that starts over by itself: a wireframe sphere comes closer, we dive into the trench around it, dodge towers and beams, and a missile goes into the shaft at its end. The shot falls on the first beat of a bar, the bang one bar later. With the speed knob the story takes 64, 32 or 16 beats; a new speed starts at the next fitting bar. The rotation knob sets how far the flight leans when it dodges. In the auto mode it starts late enough that the bang is always seen before the next effect. At normal complexity most of it runs at 60 Hz, a few busy moments at 30; more complexity adds lines and means 30 Hz more often.
 - **Titel:** 32 beats long, a good two thirds of it build-up. A line opens under each row, the letters grow out of it one by one (or are written by the beam, from half complexity), the title stands and pulses, then everything folds back into the line. The colour knob alone sets the colour.
 
 ## Several lasers
@@ -285,6 +287,7 @@ show::ShowEngine → effects (vector strokes)
 | `src/matrix.rs` | Matrix-style effects and their glyphs |
 | `src/neon.rs` | Lichtbahnen: the neon arena in 3D |
 | `src/flight.rs` | 3D-Gitterflug: the flight between the mountains |
+| `src/trench.rs` | Grabenflug: the script of the attack run, its camera and its scenes |
 | `src/title.rs` | Title sequence for the text |
 | `src/show.rs` | Show engine: auto mode, pulses, and a scanner and safety stage for each laser |
 | `src/lasers.rs` | Several lasers: place, calibration, playing together, test picture |
