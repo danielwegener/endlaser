@@ -4,6 +4,22 @@ Generative, music-driven laser shows: the app listens to music, detects tempo an
 
 > **Status: prototype.** The app can drive LaserCubes over the network. So far that has only been tested against a LaserCube made of software, **never with a real laser**. Follow [the steps for the first test](#a-real-laser).
 
+## Safety warning and disclaimer
+
+**⚠️ USE IT AT YOUR OWN RISK.**
+
+endlaser can drive class 4 lasers, which includes 2 W and 7 W. Their beams, and also their reflections, can injure eyes and skin instantly and permanently, and can start fires.
+
+- The safety zone, blackout and brightness limit in this app are software. They can fail, and they do **not** replace an emergency stop in someone's hand, a safety zone in the laser itself, or a person watching the whole time.
+- Never point a laser at people, animals, vehicles or aircraft, and keep everyone out of the area it can reach.
+- Only use such a laser if you know how to do it safely. You are responsible for following the laws, permits and safety rules that apply where you are, and the manufacturer's instructions.
+
+This software is a prototype. It comes "as is", without warranty of any kind. To the extent the law allows, the authors and contributors are not liable for injuries, damage or any other loss that comes from using it. Sections 7 and 8 of the [licence](LICENSE) (Apache-2.0) say this in full.
+
+How the app's own protection works is described under [Safety](#safety).
+
+## What it looks like
+
 ![All effects, animated](docs/effects.gif)
 
 ![All effects in the Matrix look](docs/matrix-look.gif)
@@ -335,11 +351,11 @@ The parser is [usvg](https://github.com/linebender/resvg) (Rust, Apache-2.0/MIT)
 
 ## Developing
 
-How to develop endlaser with a coding agent, even without programming skills, is described in [AGENTS.md](AGENTS.md). `sh check.sh` checks everything before a commit; the versions are listed in [CHANGELOG.md](CHANGELOG.md).
+How to develop endlaser with a coding agent, even without programming skills, is described in [AGENTS.md](AGENTS.md). `sh check.sh` checks everything before a commit.
 
 ## Safety
 
-Class 4 lasers, which includes 2 W and 7 W, can damage eyes and skin instantly. This software is a prototype.
+Read [the warning](#safety-warning-and-disclaimer) first. This section describes what the software does, and what it cannot do.
 
 - **Safety zones belong in the laser, not in the app.** LaserCube Ultra MK2 and Pro apply their own safety zone in Ether Dream mode and in playlist mode. In LaserOS mode, that is with the raw UDP protocol, they do not. According to the documentation, older LaserCubes (WiFi, first Ultra) have no zone of their own at all.
 - The app's safety stage is a **second** line of defence. It blanks whatever leaves or enters the zone, limits the brightness, and darkens a picture when the light concentrates on one point.

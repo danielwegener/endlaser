@@ -139,7 +139,7 @@ Effects have German names in the app and in these commands; the README lists the
 3. Draw sparingly: the laser manages 500 points per 1/60 second, and every separate line costs extra points for the jump. `preview anim` prints the refresh rate; 60 Hz is good, below 30 Hz it flickers.
 4. Listen to the music: `ctx.kick()`, `ctx.audio.bass`, `ctx.audio.beat_count`. Take colours from `ctx.color()`, so that the colour knob and the Matrix look work.
 5. Make original designs, no logos, characters or intros from films and series.
-6. Add it to the README (list of effects) and the changelog.
+6. Add it to the README (list of effects).
 
 You do not need `--release` day to day: the libraries are optimised anyway, and changes build much faster without it.
 
@@ -157,7 +157,7 @@ Where things are is described in the README under "Structure".
 
 - Commit only when the human has seen the result and wants to save it, and only when `sh check.sh` passes.
 - One thing per commit. Write the message as one sentence the human understands: "Snowflake spins to the beat".
-- Versions: `version` in `Cargo.toml`, an entry in `CHANGELOG.md`, then `git tag v0.2.0`. New effects and features raise the middle number, fixes the last one.
+- Versions: `version` in `Cargo.toml`, then `git tag v0.2.0`. There is no changelog; the README says what endlaser can do. New effects and features raise the middle number, fixes the last one.
 - Upload (`git push --follow-tags`) only when the human says so.
 - Undo with `git revert`. Never rewrite history, never force-push.
 - Never commit passwords, credentials or private files.

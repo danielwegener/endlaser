@@ -1,7 +1,7 @@
 # Makes the downloads for https://github.com/danielwegener/endlaser/releases.
 # Runs when a version tag such as v0.1.0 is uploaded: checks everything, builds
-# the app for Mac and Windows, and publishes both with the CHANGELOG.md text of
-# that version. If any step fails, nothing is published.
+# the app for Mac and Windows, and publishes both with a link to the README's
+# instructions. If any step fails, nothing is published.
 name: Release
 on:
   push:
@@ -13,7 +13,7 @@ defaults:
     shell: bash
 jobs:
   version:
-    name: Tag, Cargo.toml and CHANGELOG.md agree
+    name: Tag and Cargo.toml agree
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -24,7 +24,6 @@ jobs:
             echo "::error::The tag is $GITHUB_REF_NAME, but Cargo.toml says $version."
             exit 1
           fi
-          sh packaging/release-notes.sh "$version"
 
   mac:
     name: Mac (Apple silicon and Intel in one app)
@@ -85,6 +84,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sh packaging/release-notes.sh "${GITHUB_REF_NAME#v}" > notes.md
           gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.exe LICENSE \
-            --verify-tag --title "endlaser ${GITHUB_REF_NAME#v}" --notes-file notes.md
+            --verify-tag --title "endlaser ${GITHUB_REF_NAME#v}" \
+            --notes "What endlaser can do and how to install it: https://github.com/$GITHUB_REPOSITORY#download"
