@@ -4,7 +4,7 @@
 
 > **🤖 AI-generated.** This project is entirely AI-generated: the code, the tests and the documentation, including this page, were written by [Claude](https://claude.com/claude-code), an AI model made by Anthropic, following a human's ideas and instructions. AI makes mistakes, also in safety-critical code. Do not rely on it without checking it yourself, least of all with a real laser.
 
-> **Status: prototype.** The app can drive LaserCubes over the network. So far that has only been tested against a LaserCube made of software, **never with a real laser**. Follow [the steps for the first test](#a-real-laser).
+> **⚠️ Prototype. Use at your own risk.** This is purely a prototype and has never been seriously tested. It can drive LaserCubes over the network, but that has only been tried against a LaserCube made of software, **never with a real laser** (see [the steps for the first test](#a-real-laser)). There is no warranty, and nobody accepts any liability for injuries, damage or anything else that comes from using it. Details are in the [safety warning and disclaimer](#safety-warning-and-disclaimer) below.
 
 ## Safety warning and disclaimer
 
