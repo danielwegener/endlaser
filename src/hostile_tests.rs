@@ -442,3 +442,58 @@ fn one_lasers_approval_does_not_count_for_another() {
     show.remove_laser(1);
     assert!(show.lasers().len() == 1 && show.safety().zone() == WALL);
 }
+
+/// Lyrics from a file nobody has checked, at places in the song that do not
+/// exist: huge words, nonsense for times, far too much of everything.
+#[test]
+fn hostile_lyrics_do_not_open_the_zone() {
+    use crate::lyrics::{Card, Lyrics, Sung, Word};
+    in_time("hostile lyrics", || {
+        let mut show = show_in_wall();
+        show.set_text("LASER", VectorFont::default_font(&system_fonts()));
+        show.select(show.effect_index("Songtext").unwrap());
+        let mut all: Vec<Lyrics> = [
+            "[00:00.00]MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM".to_string(),
+            "[00:00.00]%&$€%&$€@ i\n[00:00.01]W\n[00:00.02]\u{0}\u{202e}a\u{fdfd}\u{1f600}".to_string(),
+            "[offset:-60000][00:00.00]<99:99.99>a <00:00.00>b <00:00.00>c".to_string(),
+            format!("[00:00.00]{}", "§ß8".repeat(200_000)),
+            "[00:00.00][00:00.10][00:00.20]la LA la\n".repeat(50_000),
+        ]
+        .iter()
+        .map(|text| Lyrics::parse(text))
+        .collect();
+        // Answers from the internet: huge, broken, full of control characters.
+        let synced = |lyrics: &str| format!("{{\"syncedLyrics\":\"{lyrics}\"}}").into_bytes();
+        let controls: String = (0..32).map(|c| format!("[00:00.00]\\u{c:04x}M\\u202eM\\n")).collect();
+        for body in [synced(&"[00:00.00]MW\\n".repeat(60_000)), synced(&controls), synced(&"[00:00.00]W".repeat(200_000)), synced("[00:00.00]M")[..20].to_vec(), vec![0xff; 500], "[".repeat(500_000).into_bytes()] {
+            let reply = crate::lrclib::Reply { status: 200, retry_after: None, body };
+            all.extend(crate::lrclib::read_reply(&reply).ok().flatten());
+        }
+        assert_eq!(all.len(), 7, "two of the answers can be read");
+        // Past the reader: words and times no file could bring in.
+        for wild in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, f32::MAX, f32::MIN] {
+            for text in ["", "W", &"\u{fdfd}M8".repeat(300)] {
+                let word = Word { text: text.to_string(), start: wild };
+                all.push(Lyrics { cards: vec![Card { line: usize::MAX, words: vec![word; 9], start: 0.0, end: wild }], ..Default::default() });
+                all.push(Lyrics { cards: vec![Card { line: 0, words: vec![], start: wild, end: wild }], ..Default::default() });
+            }
+        }
+        let (mut last, mut step, mut lit) = (None, 0, 0);
+        for lyrics in all.into_iter().map(std::sync::Arc::new) {
+            for at in [0.0, 0.015, 1.0, -1.0, 60.1, 1e30, f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+                show.text.song = Some(Sung { lyrics: lyrics.clone(), at: Some(at) });
+                for knob in [0.0, 1.0, f32::NAN] {
+                    show.params = Params([knob; 8]);
+                    for _ in 0..3 {
+                        step += 1;
+                        let frame = show.frame(step as f32 / FRAME_RATE as f32, &music(step));
+                        assert_inside(&WALL, &frame, &mut last, "hostile lyrics");
+                        assert!(frame.points().len() <= 1500, "too many points");
+                        lit += frame.report().lit_points;
+                    }
+                }
+            }
+        }
+        assert!(lit > 0, "what lies inside the zone still shows");
+    });
+}

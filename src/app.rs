@@ -1,25 +1,35 @@
 //! The desktop app: controls on the left, the laser simulator in the middle.
 
 use std::path::PathBuf;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use eframe::egui::{self, Color32, Pos2, Rect, RichText, Stroke as UiStroke, Vec2};
 
 use crate::analysis::AudioFeatures;
-use crate::audio::{AudioEngine, SourceInfo, list_sources};
+use crate::audio::{AudioEngine, Source, SourceInfo, list_sources};
 use crate::effects::{Look, Params};
 use crate::font::{FontInfo, VectorFont, system_fonts};
 use crate::laser::POINTS_PER_SECOND;
 use crate::lasers::{Calibration, LaserSetup, MAX_LASERS, Mode, PICTURE_EDGE, Size};
 use crate::lasercube;
+use crate::lyrics;
 use crate::midi::{self, KnobLearn, MidiConnection, MidiEvent};
 use crate::outputs::Outputs;
 use crate::safety::{DeviceId, LaserId, SafeFrame, SafetyConfig, SafetyStage, SafetyStatus, Zone, zone_store_path};
 use crate::settings::{Settings, StoredLaser};
 use crate::show::{FRAME_RATE, Laser, ShowEngine};
+use crate::songs::Songs;
 use crate::splash::Splash;
 use crate::svg::Artwork;
 use crate::zone_dialog::ZoneDialog;
+
+/// So much silence from the system sound and a note appears.
+const SILENCE_NOTE: Duration = Duration::from_secs(4);
+const NO_SOUND: &str = if cfg!(target_os = "macos") {
+    "Es kommt kein Ton an. Spielt auf diesem Gerät gerade Musik? Wenn ja: Erlaube endlaser das Mithören unter Systemeinstellungen → Datenschutz & Sicherheit → „Aufnahme von Bildschirm & Systemaudio“ und starte es neu."
+} else {
+    "Es kommt kein Ton an. Spielt auf diesem Gerät gerade Musik?"
+};
 
 pub struct LaserApp {
     started: Instant,
@@ -45,6 +55,8 @@ pub struct LaserApp {
 
     zone_dialog: ZoneDialog,
     outputs: Outputs,
+    /// The lyrics of what Spotify plays.
+    songs: Songs,
     /// When the show's next tick is due, in seconds since the start.
     next_tick: f64,
     show_blank: bool,
@@ -106,6 +118,7 @@ impl LaserApp {
             last_midi: None,
             zone_dialog: ZoneDialog::default(),
             outputs: Outputs::default(),
+            songs: Songs::new(settings.songs.clone()),
             next_tick: 0.0,
             show_blank: false,
             show_fog: false,
@@ -163,12 +176,17 @@ impl LaserApp {
         }
     }
 
-    /// Files dragged onto the window: SVG artwork, SVG folders, or fonts.
+    /// Files dragged onto the window: SVG artwork, SVG folders, lyrics or
+    /// folders of them, or fonts.
     fn handle_drops(&mut self, ctx: &egui::Context) {
         let dropped = ctx.input(|i| i.raw.dropped_files.clone());
         for path in dropped.iter().map(|f| f.path().to_path_buf()).filter(|p| !p.as_os_str().is_empty()) {
             let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
-            if path.is_dir() || ext == "svg" {
+            if lyrics::is_lyrics_file(&path) {
+                self.songs.drop_file(&path);
+            } else if path.is_dir() && lyrics::holds_lyrics(&path) {
+                self.songs.use_folder(&path.display().to_string());
+            } else if path.is_dir() || ext == "svg" {
                 self.load_svg(&path);
             } else if matches!(ext.as_str(), "ttf" | "otf" | "ttc" | "otc") {
                 match VectorFont::from_path(&path) {
@@ -260,6 +278,10 @@ impl LaserApp {
         if let Some(e) = &self.audio_error {
             ui.colored_label(Color32::from_rgb(255, 120, 80), e);
         }
+        let system = matches!(self.sources[self.source_idx].source, Source::System { .. });
+        if system && self.engine.as_ref().is_some_and(|e| e.silent_for() > SILENCE_NOTE) {
+            ui.colored_label(Color32::YELLOW, NO_SOUND);
+        }
         ui.horizontal(|ui| {
             ui.label(RichText::new(format!("{:.0} BPM", audio.bpm)).size(22.0).strong());
             for i in 0..4 {
@@ -339,6 +361,9 @@ impl LaserApp {
             ui.colored_label(Color32::from_rgb(255, 120, 80), e);
         }
         ui.small("Effekt „Text“ wählen. Komplexität: ganzer Text · Wort pro Schlag · Welle. Viel Text flimmert auf einem echten Laser.");
+        ui.separator();
+
+        self.songs.controls(ui, &mut self.show);
         ui.separator();
 
         // --- Artwork.
@@ -570,17 +595,18 @@ impl LaserApp {
         }
     }
 
-    /// Saves the lasers whenever something about them has changed and the
-    /// mouse button is up, so not on every step of a slider.
+    /// Saves the lasers and the lyrics' settings whenever something about them
+    /// has changed and the mouse button is up, so not on every step of a slider.
     fn remember(&mut self, ctx: &egui::Context) {
         let stored = |l: &Laser| StoredLaser { id: l.safety().laser().clone(), device: l.safety().device(), setup: l.setup.clone() };
         let now: Vec<StoredLaser> = self.show.lasers().iter().map(stored).collect();
-        let same = self.settings.orchestra == self.show.orchestra && self.settings.lasers == now;
+        let same = self.settings.orchestra == self.show.orchestra && self.settings.lasers == now && self.settings.songs == self.songs.settings;
         if same || ctx.input(|i| i.pointer.any_down()) {
             return;
         }
         self.settings.orchestra = self.show.orchestra;
         self.settings.lasers = now;
+        self.settings.songs = self.songs.settings.clone();
         if let Some(path) = &self.settings_path {
             // If it cannot be saved, the lasers are as before next time.
             self.settings.save(path).ok();
@@ -757,6 +783,7 @@ impl eframe::App for LaserApp {
         self.handle_midi();
         let audio = self.engine.as_ref().map(|e| *e.features.lock()).unwrap_or_default();
         self.show.zone_draft = self.zone_dialog.proposed().cloned();
+        self.songs.tick(&mut self.show);
         self.run_show(&audio);
 
         // A limit, or long lines of text push the panel over the simulator.

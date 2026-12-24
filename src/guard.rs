@@ -1,6 +1,6 @@
 //! A test that watches over rule number one (no light leaves the zone) in the
 //! source itself: only the zone dialog changes a zone, and only the laser
-//! output uses the network.
+//! output uses the network, apart from the one file that fetches lyrics.
 //!
 //! This stops no one who wants to get past it. It makes sure that a way
 //! around the safety stage never slips in unnoticed, least of all one made by
@@ -13,7 +13,7 @@ use std::path::Path;
 #[test]
 fn only_the_dialog_changes_the_zone() {
     // (what to look for, the files that may have it and how often)
-    let rules: [(String, &[(&str, usize)]); 6] = [
+    let rules: [(String, &[(&str, usize)]); 7] = [
         (["change_", "zone("].concat(), &[("src/zone_dialog.rs", 1), ("src/show.rs", 2)]),
         (["SafetyStage::", "load("].concat(), &[("src/app.rs", 1)]),
         (["zone_store_", "path("].concat(), &[("src/app.rs", 1)]),
@@ -22,6 +22,8 @@ fn only_the_dialog_changes_the_zone() {
         (["std::", "net"].concat(), &[("src/lasercube.rs", 3)]),
         (["Udp", "Socket"].concat(), &[("src/lasercube.rs", 7), ("src/lasercube_tests.rs", 1)]),
         (["Tcp", "Stream"].concat(), &[]),
+        // The library for web requests: one file fetches lyrics with it.
+        (["ur", "eq"].concat(), &[("src/lrclib.rs", 2)]),
     ];
     let exempt = ["src/safety.rs", "src/safety_tests.rs"];
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));

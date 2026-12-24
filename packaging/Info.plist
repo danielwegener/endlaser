@@ -27,7 +27,9 @@
     <string>public.app-category.music</string>
     <key>NSHighResolutionCapable</key>
     <true/>
-    <!-- Without these texts macOS refuses to let the app hear anything or find a laser. -->
+    <!-- Without these texts macOS refuses to let the app hear anything, find a laser or ask Spotify. -->
+    <key>NSAppleEventsUsageDescription</key>
+    <string>endlaser fragt Spotify, welches Lied gerade läuft und an welcher Stelle, damit der Songtext im Takt mitläuft. Es steuert nichts.</string>
     <key>NSAudioCaptureUsageDescription</key>
     <string>endlaser hört auf die Musik, die dein Mac spielt, und macht daraus die Lasershow.</string>
     <key>NSLocalNetworkUsageDescription</key>

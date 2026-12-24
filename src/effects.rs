@@ -8,8 +8,10 @@ use crate::analysis::{AudioFeatures, SPECTRUM_BANDS, WAVE_POINTS};
 use crate::font::TextLayouts;
 use crate::laser::{Rgb, Stroke};
 use crate::matrix::{BitStream, BulletTime, CodeRain, GridFlight, Terminal};
+use crate::egg::FriedEgg;
 use crate::flight::ValleyFlight;
 use crate::neon::LightTrails;
+use crate::songtext::SongText;
 use crate::svg::Artwork;
 use crate::title::TitleCard;
 use crate::trench::TrenchRun;
@@ -123,6 +125,10 @@ pub trait Effect {
     fn is_ready(&self, _text: &TextLayouts, _art: &Artwork) -> bool {
         true
     }
+    /// False if the auto mode should leave it out for now.
+    fn suits_auto(&self, text: &TextLayouts, art: &Artwork) -> bool {
+        self.is_ready(text, art)
+    }
 }
 
 pub fn all_effects() -> Vec<Box<dyn Effect>> {
@@ -147,9 +153,11 @@ pub fn all_effects() -> Vec<Box<dyn Effect>> {
         Box::new(LightTrails::default()),
         Box::new(ValleyFlight::default()),
         Box::new(TrenchRun::default()),
+        Box::new(FriedEgg::default()),
         Box::new(TextEffect),
         Box::new(Terminal),
         Box::new(TitleCard::default()),
+        Box::new(SongText::default()),
         Box::new(ArtEffect),
     ]
 }

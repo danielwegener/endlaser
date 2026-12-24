@@ -15,7 +15,7 @@ How the code keeps it:
 3. **Three approvals.** Only a human changes the zone, in the app's zone dialog: blackout on, type a phrase, confirm that the new area has been checked.
 4. **When in doubt, dark.** If the stored zone of any laser is damaged, was edited by hand or belongs to another laser, everything stays dark. Until a human has set a laser's zone, that laser runs in the simulator only.
 5. **Tests.** `src/safety_tests.rs` runs every effect through several zones, plus whole shows and random points. New effects are included automatically. `src/hostile_tests.rs` plays animations that try to break out on purpose, and settings no knob can reach. None of it may let light out, freeze the app or crash it.
-6. **Watch over the source.** A test in `src/guard.rs` fails if anything but the zone dialog changes a zone, or anything but the laser output uses the network.
+6. **Watch over the source.** A test in `src/guard.rs` fails if anything but the zone dialog changes a zone, or anything but the laser output uses the network. One file is the exception: `src/lrclib.rs` fetches lyrics from lrclib.net, and nothing else.
 
 ### What an agent never does
 
@@ -130,6 +130,8 @@ rustup fetches the right Rust version by itself; it is named in `rust-toolchain.
 | Several lasers as a GIF | `cargo run --bin preview -- anim --lasers 3 --mode welle --out wave.gif` |
 | All effects as a picture | `cargo run --bin preview -- sheet --out all.png` |
 
+On a Mac, `cargo run` goes through `packaging/run-macos.sh`, which starts endlaser as an app of its own. Do not start `target/debug/endlaser` directly there: macOS then refuses system sound without asking, and the app hears only silence.
+
 Effects have German names in the app and in these commands; the README lists them with their meaning.
 
 ### A new effect
@@ -149,7 +151,8 @@ Where things are is described in the README under "Structure".
 
 - SVG files never run code. They are turned into lines once when loaded, nothing more.
 - Add dependencies only when it is hard to do without, and only with a licence that fits Apache-2.0.
-- The laser output is `src/lasercube.rs`, the only file that may use the network; a test checks that. It has not been tested with a real laser until the README says so. Treat it and `src/lasercube_tests.rs` like the safety files: ask before you change them. It goes dark on every fault and stays dark until a human connects again; every packet ends with a dark point. Never switch the output on yourself, and never let the app remember that it was on.
+- Only `src/lasercube.rs`, the laser output, and `src/lrclib.rs`, which fetches lyrics, may use the network; a test checks that. `lrclib.rs` talks to lrclib.net only, is off until the human switches it on, and sends nothing but title, artist, album and length.
+- The laser output is `src/lasercube.rs`. It has not been tested with a real laser until the README says so. Treat it and `src/lasercube_tests.rs` like the safety files: ask before you change them. It goes dark on every fault and stays dark until a human connects again; every packet ends with a dark point. Never switch the output on yourself, and never let the app remember that it was on.
 - Another kind of output implements `LaserOutput`, uses `laser_points()`, sends nothing on `None`, and needs the same watchdogs and tests against a device made of software.
 - Write code, comments, documents and commit messages in English. The app's own labels are German; keep new ones German too, so it stays consistent.
 

@@ -36,9 +36,10 @@ How the app's own protection works is described under [Safety](#safety).
 
 - **Audio:** system sound by loopback (Mac and Windows, no extra driver), any input, or a built-in demo beat.
 - **Analysis:** energy in bass, mids and highs, onsets, tempo (BPM), a beat clock that lines up with the kick drum, and an estimate of the first beat of the bar.
-- **Effects:** 24 of them, see [the list below](#effects).
+- **Effects:** 26 of them, see [the list below](#effects).
 - **SVG import:** one SVG file as artwork, an animated SVG (SMIL), or a folder of SVG files as a looping image sequence. In the app, drag and drop it into the window. Only geometry is read, nothing is executed (see below).
 - **Text in real fonts:** any installed TrueType or OpenType font (.ttf, .otf, .ttc) or a font file. The laser draws the outlines of the letters. Three modes: whole text, one word per beat, wave.
+- **Lyrics in time with Spotify:** the words of the song that is playing, one after another, see [below](#lyrics-in-time-with-spotify). Off by default.
 - **Matrix look:** a switch that turns every effect phosphor green.
 - **Auto mode** ("Auto-Regie"): changes effect and colour every 2, 4, 8 or 16 bars.
 - **Several lasers:** up to eight, playing together in six ways, side by side or all on one surface, with a test picture to line them up, see [below](#several-lasers).
@@ -92,7 +93,7 @@ Then start the app:
 cargo run
 ```
 
-On a Mac, macOS asks for permission to record audio the first time the app listens to system sound.
+On a Mac, `cargo run` wraps the program into a small app of its own, because macOS gives these permissions to apps, not to programs in a terminal. The first time the app listens to system sound, macOS asks whether it may; without a yes it hears only silence. After a new build macOS may ask again. If no sound arrives, check System Settings → Privacy & Security → "Screen & System Audio Recording" ("Aufnahme von Bildschirm & Systemaudio").
 
 ## Effects
 
@@ -116,9 +117,11 @@ On a Mac, macOS asks for permission to record audio the first time the app liste
 | Lichtbahnen | A neon arena in 3D |
 | 3D-Gitterflug | A flight through a winding valley between wireframe mountains |
 | Grabenflug | An attack run in the look of old arcade games: a sphere, a trench, a missile, a bang |
+| Spiegelei | A fried egg that spins in 3D and is tossed now and then |
 | Text | Your own text: whole, word by word, or as a wave |
 | Terminal | Your own text, typed with a block cursor |
 | Titel | A title sequence for your own text |
+| Songtext | The words of the song playing in Spotify, as they are sung |
 | Grafik | Imported SVG artwork |
 
 - **Kreis-Welle, Warp-Echos and Spektrum-Gitter** are shapes from classic music visualisers (MilkDrop, AVS, WhiteCap), rebuilt for lines.
@@ -126,6 +129,7 @@ On a Mac, macOS asks for permission to record audio the first time the app liste
 - **Lichtbahnen:** runners pull walls of light across a floor grid and turn at right angles on the beat while the camera circles the scene (speed and direction are on the rotation knob). Two runners in opposite colours, three from three quarters complexity. The colours stay put when the auto mode changes colour.
 - **3D-Gitterflug:** the mountains rise with the bass and jump on the beat, and hide what is behind them. The rotation knob sets how far the flight leans into the bends. From half complexity a sun stands on the horizon; from three quarters there are more mountains, at 30 instead of 60 Hz.
 - **Grabenflug:** a story in 32 beats that starts over by itself: a wireframe sphere comes closer, we dive into the trench around it, dodge towers and beams, and a missile goes into the shaft at its end. The shot falls on the first beat of a bar, the bang one bar later. With the speed knob the story takes 64, 32 or 16 beats; a new speed starts at the next fitting bar. The rotation knob sets how far the flight leans when it dodges. In the auto mode it starts late enough that the bang is always seen before the next effect. At normal complexity most of it runs at 60 Hz, a few busy moments at 30; more complexity adds lines and means 30 Hz more often.
+- **Spiegelei:** the yolk hops on the kick, the egg white trembles with the bass. On the first beat of a bar the egg is tossed as if from a pan, turns over and lands two beats later with a wobble: every 8, 4 or 2 bars, depending on the speed knob, and always in the first bars after it is switched on. The rotation knob sets how fast and which way it spins; in the middle it stands still. From half complexity it lies in a pan, from three quarters fat splashes around it. With the colour knob at its default it has the colours of a real egg, and it keeps its colours when the auto mode changes colour.
 - **Titel:** 32 beats long, a good two thirds of it build-up. A line opens under each row, the letters grow out of it one by one (or are written by the beam, from half complexity), the title stands and pulses, then everything folds back into the line. The colour knob alone sets the colour.
 
 ## Several lasers
@@ -255,6 +259,7 @@ Options for `anim`:
 | `--hue` | 0 to 1: the colour knob (0 = red, 0.33 = green, 0.66 = blue) |
 | `--svg`, `--svg-fps` | an SVG file or a folder of SVG files, and the image sequence's frames per second |
 | `--text`, `--font` | text (`\\n` for a line break) and font (name or file) |
+| `--lyrics` | an `.lrc` file for the effect Songtext; it runs from `--start` |
 | `--lasers` | how many lasers play together (1 to 8), or their sizes: `groß,klein` |
 | `--mode` | how they play together: `gleich`, `gespiegelt`, `welle`, `abwechselnd`, `breitbild`, `aufgeteilt`, or `auto` (the default): the auto mode changes it |
 | `--overlay` | `on`: all lasers aim at one surface |
@@ -288,11 +293,17 @@ show::ShowEngine → effects (vector strokes)
 | `src/neon.rs` | Lichtbahnen: the neon arena in 3D |
 | `src/flight.rs` | 3D-Gitterflug: the flight between the mountains |
 | `src/trench.rs` | Grabenflug: the script of the attack run, its camera and its scenes |
+| `src/egg.rs` | Spiegelei: the fried egg, its spin and its tosses |
 | `src/title.rs` | Title sequence for the text |
+| `src/songtext.rs` | Songtext: the words of the song as they are sung |
+| `src/now_playing.rs` | Asks Spotify which song is playing, and where in it |
+| `src/lyrics.rs` | Reads lyrics with time stamps (LRC) and finds the file for a song |
+| `src/lrclib.rs` | Fetches lyrics from lrclib.net; the only file besides the laser output that uses the network |
+| `src/songs.rs` | The app's side of the lyrics: controls, looking up, timing |
 | `src/show.rs` | Show engine: auto mode, pulses, and a scanner and safety stage for each laser |
 | `src/lasers.rs` | Several lasers: place, calibration, playing together, test picture |
 | `src/splash.rs` | Christmas greeting at the start |
-| `src/settings.rs` | What the app remembers: the greeting switch, the lasers and their calibration |
+| `src/settings.rs` | What the app remembers: the greeting switch, the lasers and their calibration, the lyrics' settings |
 | `src/scan.rs` | Strokes → a point stream a scanner can follow |
 | `src/svg.rs` | SVG import: shapes → polylines, once when loaded |
 | `src/smil.rs` | Declarative SVG animation (SMIL) → image sequence, once when loaded |
@@ -301,10 +312,10 @@ show::ShowEngine → effects (vector strokes)
 | `src/safety_tests.rs` | Zone tests across all effects |
 | `src/hostile_tests.rs` | Hostile animations and settings against the zone |
 | `src/zone_dialog.rs` | The dialog that changes the zone |
-| `src/lasercube.rs` | Output to LaserCubes, with its watchdogs; the only file that uses the network |
+| `src/lasercube.rs` | Output to LaserCubes, with its watchdogs |
 | `src/lasercube_tests.rs` | The output against a LaserCube made of software |
 | `src/outputs.rs` | The app's side of it: searching, assigning, switching on and off |
-| `src/guard.rs` | Test: only the zone dialog changes a zone, only the laser output uses the network |
+| `src/guard.rs` | Test: only the zone dialog changes a zone, only the laser output and the fetching of lyrics use the network |
 | `src/render.rs`, `src/bin/preview.rs` | Dry renderer and preview tool |
 | `src/audio.rs`, `src/decode.rs` | Audio capture and song decoding |
 | `src/midi.rs`, `src/app.rs` | MIDI and user interface |
@@ -315,6 +326,22 @@ show::ShowEngine → effects (vector strokes)
 - Every letter costs points. If a picture does not fit into one pass, the laser takes up to three. The refresh rate then drops from 60 to 30 or 20 Hz, and a real laser flickers more. The preview prints the refresh rate.
 - Very ornate fonts (Chalkduster, Papyrus) have more detail than a laser can draw. The scanner then drops specks and smooths the shapes instead of cutting text off.
 - **Fonts are licensed software.** This repository contains none. The app loads what is installed on the computer. Brand and film fonts are also subject to trademark and licence rights.
+
+## Lyrics in time with Spotify
+
+With "Songtext mitlaufen lassen" switched on, endlaser asks the Spotify app about once a second which song is playing and where in the song it is, and the effect "Songtext" shows the words as they are sung. Up to nine letters share the picture; the word being sung is bright, the next one dim. In instrumental parts and pauses a quiet line waits; it draws together shortly before the singing goes on. Without a song the effect shows your own text, word by word.
+
+- **Asking Spotify:** on a Mac through AppleScript, on Windows through the system's media session (not yet tried on a real machine). It only reads; it never controls Spotify and needs no login. The first time, macOS asks whether endlaser may control Spotify; after a new build it may ask again. If you said no, change it under System Settings → Privacy & Security → Automation ("Automation").
+- **Your own files:** lyrics with time stamps in the LRC format (`.lrc`), best named `Artist - Title.lrc`. Drop a folder of them onto the window, or a single file for the song that is playing. The folder is searched first.
+- **From the internet:** "Songtexte im Internet suchen" asks [LRCLIB](https://lrclib.net), a free collection. It is off until you switch it on. Title, artist, album and length of each song you play are then sent there, with the name and version of this program, and nothing else (like every web server it sees your internet address). What comes back is only read as text, kept in memory and never saved. Each song is asked for once, and after a fault endlaser waits at least a minute.
+- **Timing:** most files have a time for each line only, so endlaser spreads the words over the line by their length. "Verzögerung" shifts the words by up to three seconds, for example for wireless speakers.
+- **Lyrics are protected by copyright.** This repository contains none; whoever performs them in public has to clear the rights.
+
+To try it without Spotify, with a file of your own:
+
+```bash
+cargo run --bin preview -- anim --effect songtext --lyrics my-song.lrc --start 30 --out lyrics.gif
+```
 
 ## SVG import
 

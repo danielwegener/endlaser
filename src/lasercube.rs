@@ -2,7 +2,8 @@
 //!
 //! Written after "UDP DAC Streaming Protocol Specification v1.0" by Wicked
 //! Lasers (29 April 2026, laseros.com), which covers WiFiCube and WiFiCube
-//! Ultra MK2. This is the only file that talks to the network.
+//! Ultra MK2. This is the only file that talks to the network, apart from
+//! `src/lrclib.rs`, which fetches lyrics.
 //!
 //! It gets nothing but `SafeFrame`s, and out of those only the points for the
 //! very device whose zone a human has approved. It never moves or brightens a

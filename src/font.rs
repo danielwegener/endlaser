@@ -11,6 +11,8 @@ use std::sync::Arc;
 use anyhow::{Context, anyhow};
 use ttf_parser::{Face, OutlineBuilder, PlatformId, name_id};
 
+use crate::lyrics::Sung;
+
 /// A font file entry; collections (.ttc) list one entry per face.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FontInfo {
@@ -153,6 +155,11 @@ impl VectorFont {
             .and_then(|f| Self::load(f).ok())
     }
 
+    /// True if the font can draw this character.
+    pub fn knows(&self, ch: char) -> bool {
+        Face::parse(&self.data, self.info.index).is_ok_and(|face| face.glyph_index(ch).is_some())
+    }
+
     /// Lays out one line of text. Units: 1.0 = the font's em size; the
     /// baseline is at y = 0 and x starts at 0.
     pub fn layout_line(&self, text: &str) -> TextShape {
@@ -279,6 +286,8 @@ pub struct TextLayouts {
     pub lines: Vec<TextShape>,
     /// One shape per word, for the word-by-word mode.
     pub words: Vec<TextShape>,
+    /// The lyrics of the song that is playing, while that is switched on.
+    pub song: Option<Sung>,
 }
 
 impl TextLayouts {
@@ -290,7 +299,7 @@ impl TextLayouts {
             ),
             None => (Vec::new(), Vec::new()),
         };
-        Self { text: text.to_string(), font, lines, words }
+        Self { text: text.to_string(), font, lines, words, song: None }
     }
 }
 

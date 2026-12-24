@@ -49,7 +49,9 @@ fn clip(a: P, b: P) -> Option<(P, P)> {
         }
     }
     let at = |t: f32| (a.0 + dx * t, a.1 + dy * t);
-    (from < to).then(|| (at(from), at(to)))
+    // An end inside the picture stays exactly as it is, so that `draw` sees
+    // where two pieces meet. Calculating it again would round it.
+    (from < to).then(|| (if from > 0.0 { at(from) } else { a }, if to < 1.0 { at(to) } else { b }))
 }
 
 /// Adds a line to the picture, cut off at the picture's edge.
@@ -272,5 +274,15 @@ mod tests {
         for z in [0.0, 3.5] {
             assert!((valley(z).0 - valley(z + LOOP).0).abs() < 0.02);
         }
+    }
+
+    /// Every piece too many costs the laser a jump, and with it refresh rate.
+    #[test]
+    fn a_line_inside_the_picture_stays_in_one_piece() {
+        let line: Vec<P> = (0..500).map(|i| i as f32 * 0.137).map(|a| (0.9 * (a * 1.7).sin(), 0.9 * a.cos())).collect();
+        let mut strokes = Vec::new();
+        draw(&mut strokes, &line, Rgb::from_hue(0.5));
+        assert_eq!(strokes.len(), 1);
+        assert_eq!(strokes[0].points, line);
     }
 }

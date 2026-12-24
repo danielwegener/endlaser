@@ -59,6 +59,8 @@ pub fn list_sources() -> Vec<SourceInfo> {
 /// A running source plus its analysis thread. Dropping it stops both.
 pub struct AudioEngine {
     pub features: Arc<Mutex<AudioFeatures>>,
+    /// When the last sound came in that was not perfect silence.
+    heard: Arc<Mutex<Instant>>,
     _stream: Option<cpal::Stream>,
     stop: Arc<AtomicBool>,
     threads: Vec<JoinHandle<()>>,
@@ -101,8 +103,15 @@ impl AudioEngine {
             }
         };
 
-        threads.push(spawn_analysis(sample_rate, rx, features.clone(), stop.clone()));
-        Ok(Self { features, _stream: stream, stop, threads })
+        let heard = Arc::new(Mutex::new(Instant::now()));
+        threads.push(spawn_analysis(sample_rate, rx, features.clone(), heard.clone(), stop.clone()));
+        Ok(Self { features, heard, _stream: stream, stop, threads })
+    }
+
+    /// How long nothing but perfect silence has come in, or nothing at all.
+    /// That is also all one gets when the system does not allow listening.
+    pub fn silent_for(&self) -> Duration {
+        self.heard.lock().elapsed()
     }
 }
 
@@ -186,6 +195,7 @@ fn spawn_analysis(
     sample_rate: u32,
     rx: Receiver<Vec<f32>>,
     features: Arc<Mutex<AudioFeatures>>,
+    heard: Arc<Mutex<Instant>>,
     stop: Arc<AtomicBool>,
 ) -> JoinHandle<()> {
     std::thread::spawn(move || {
@@ -193,6 +203,9 @@ fn spawn_analysis(
         while !stop.load(Ordering::Relaxed) {
             match rx.recv_timeout(Duration::from_millis(100)) {
                 Ok(buf) => {
+                    if buf.iter().any(|&s| s != 0.0) {
+                        *heard.lock() = Instant::now();
+                    }
                     analyzer.push(&buf);
                     *features.lock() = analyzer.features();
                 }
@@ -201,4 +214,26 @@ fn spawn_analysis(
             }
         }
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn perfect_silence_is_noticed_and_sound_too() {
+        let heard = Arc::new(Mutex::new(Instant::now()));
+        let (stop, features) = (Arc::new(AtomicBool::new(false)), Arc::default());
+        let (tx, rx) = bounded(8);
+        let thread = spawn_analysis(44_100, rx, features, heard.clone(), stop);
+        let before = *heard.lock();
+        tx.send(vec![0.0; 512]).unwrap();
+        tx.send(vec![]).unwrap();
+        std::thread::sleep(Duration::from_millis(50));
+        assert_eq!(*heard.lock(), before, "silence does not count");
+        tx.send(vec![0.0, 1e-6, 0.0]).unwrap();
+        drop(tx);
+        thread.join().unwrap();
+        assert!(*heard.lock() > before, "very quiet sound does");
+    }
 }

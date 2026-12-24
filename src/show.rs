@@ -222,7 +222,8 @@ impl ShowEngine {
     }
 
     pub fn set_text(&mut self, text: &str, font: Option<VectorFont>) {
-        self.text = TextLayouts::new(text, font);
+        let song = self.text.song.take();
+        self.text = TextLayouts { song, ..TextLayouts::new(text, font) };
         self.redraw();
     }
 
@@ -421,12 +422,14 @@ impl ShowEngine {
         }
         self.bars += 1;
         self.hue_shift += 0.07;
-        if self.auto_mode && self.bars.is_multiple_of(self.params.bars_per_change()) {
+        // The lyrics can run out in the middle: then change at once.
+        let over = !self.effects[self.effect_idx].suits_auto(&self.text, &self.art);
+        if self.auto_mode && (over || self.bars.is_multiple_of(self.params.bars_per_change())) {
             let n = self.effects.len();
             // Jump to another effect; skip ones with nothing to show.
             let mut next = (self.effect_idx + 1 + self.next_random() as usize % (n - 1)) % n;
             for _ in 0..n {
-                if next != self.effect_idx && self.effects[next].is_ready(&self.text, &self.art) {
+                if next != self.effect_idx && self.effects[next].suits_auto(&self.text, &self.art) {
                     break;
                 }
                 next = (next + 1) % n;

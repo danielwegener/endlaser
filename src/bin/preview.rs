@@ -12,6 +12,7 @@ use endlaser::analysis::{Analyzer, AudioFeatures, DemoTrack};
 use endlaser::decode::decode_mono;
 use endlaser::effects::Look;
 use endlaser::font::{FontInfo, VectorFont, system_fonts};
+use endlaser::lyrics::{Sung, read_file};
 use endlaser::lasers::{LaserSetup, MAX_LASERS, Mode, PICTURE_EDGE, Size};
 use endlaser::render::{FILL, Raster};
 use endlaser::safety::SafetyStatus;
@@ -36,7 +37,7 @@ const HELP: &str = "endlaser preview – Vorschau ohne Laser
                 [--svg <Datei.svg|Ordner>] [--svg-fps 12] [--look bunt|matrix]
                 [--fps 20] [--size 360] [--out show.gif] [--still letztes-bild.png]
                 [--lasers 3|groß,klein,groß] [--mode gleich|gespiegelt|welle|abwechselnd|breitbild|aufgeteilt|auto]
-                [--overlay on] [--fog on] [--test-picture on]
+                [--overlay on] [--fog on] [--test-picture on] [--lyrics <Datei.lrc>]
       die Show als GIF, so wie eine Kamera sie sähe; mit --lasers mehrere Laser nebeneinander,
       mit --overlay alle auf einer Fläche, mit --fog samt den Strahlen im Nebel
 
@@ -99,6 +100,7 @@ struct Options {
     test_picture: bool,
     overlay: bool,
     fog: bool,
+    lyrics: Option<PathBuf>,
 }
 
 impl Options {
@@ -144,6 +146,7 @@ impl Options {
                 Some(name) => Some(Mode::find(name).ok_or_else(|| anyhow!("--mode kennt gleich, gespiegelt, welle, abwechselnd, breitbild, aufgeteilt und auto, nicht {name}"))?),
             },
             overlay: map.get("overlay").is_some_and(|v| v == "on"),
+            lyrics: map.get("lyrics").map(PathBuf::from),
             fog: map.get("fog").is_some_and(|v| v == "on"),
             test_picture: map.get("test-picture").is_some_and(|v| v == "on"),
         })
@@ -416,6 +419,11 @@ fn anim(opts: &Options) -> anyhow::Result<()> {
     if let Some(art) = load_art(opts)? {
         show.set_art(art);
     }
+    if let Some(path) = &opts.lyrics {
+        let lyrics = read_file(path).map_err(|e| anyhow!(e))?;
+        println!("Songtext: {} Zeilen", lyrics.lines);
+        show.text.song = Some(Sung { lyrics: lyrics.into(), at: Some(opts.start) });
+    }
     pick_effect(&mut show, &opts.effect)?;
     if !show.auto_mode && !show.is_ready(show.effect_idx) {
         bail!("Der Effekt {} hat nichts zu zeigen. Für Grafik: --svg <Datei oder Ordner>", show.effect_name());
@@ -468,6 +476,9 @@ fn anim(opts: &Options) -> anyhow::Result<()> {
             ended |= !more;
             audio = features;
             let t = (f * sub + k) as f32 / FRAME_RATE as f32;
+            if let Some(song) = &mut show.text.song {
+                song.at = Some(opts.start + t);
+            }
             show.frame(t, &audio);
             if show.lasers().iter().any(|l| l.picture().report().status == SafetyStatus::StaticBeamBlocked) {
                 blocked += 1;
