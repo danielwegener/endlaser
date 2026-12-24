@@ -376,6 +376,17 @@ impl Effect for Terminal {
         if let Some(pts) = cursor.filter(|_| !done || (ctx.time * 2.5).fract() < 0.5) {
             strokes.push(Stroke::closed(pts, ctx.code_color(1.0).scaled(0.7 + 0.3 * ctx.kick())));
         }
+        // With small letters the first cursor is hardly more than a spot. All
+        // the light in one place is no picture, so wait for more letters.
+        const SMALLEST: f32 = 0.12;
+        let points = || strokes.iter().flat_map(|s| &s.points);
+        let span = |of: fn(&(f32, f32)) -> f32| {
+            let (low, high) = points().map(of).fold((f32::MAX, f32::MIN), |(low, high), v| (low.min(v), high.max(v)));
+            high - low
+        };
+        if span(|p| p.0).max(span(|p| p.1)) < SMALLEST {
+            return Vec::new();
+        }
         strokes
     }
 }
@@ -395,5 +406,46 @@ mod tests {
             shapes.insert(format!("{g:?}"));
         }
         assert!(shapes.len() as u32 >= GLYPHS * 3 / 4, "too many glyphs look the same");
+    }
+
+    /// Small letters in any font: the safety stage never has to go dark
+    /// because all the light is in one spot, and the text does appear.
+    #[test]
+    fn the_terminal_never_starts_with_a_mere_spot() {
+        use crate::analysis::AudioFeatures;
+        use crate::effects::{Look, Params};
+        use crate::font::{VectorFont, system_fonts};
+        use crate::safety::{SafetyConfig, SafetyStage, SafetyStatus};
+        use crate::scan::{ScanConfig, Scanner};
+        let fonts = system_fonts();
+        let (audio, art) = (AudioFeatures::busy(), Artwork::default());
+        let mut names = vec![VectorFont::default_font(&fonts)];
+        names.extend(["Arial Bold", "Times New Roman", "Verdana"].map(|name| VectorFont::find(&fonts, name)));
+        for font in names.into_iter().flatten() {
+            for words in ["LASER SHOW\nJETZT", "EIN ZIEMLICH LANGER TEXT IN EINER ZEILE"] {
+                let text = TextLayouts::new(words, Some(font.clone()));
+                for knob in [0.3, 0.5, 1.0] {
+                    let params = Params([knob; 8]);
+                    let (mut scanner, mut safety, mut lit) = (Scanner::new(ScanConfig::default()), SafetyStage::new(SafetyConfig::default()), 0);
+                    for step in 0..120 {
+                        let ctx = EffectCtx {
+                            text: &text,
+                            art: &art,
+                            look: Look::Colorful,
+                            time: step as f32 / 60.0,
+                            audio: &audio,
+                            params: &params,
+                            beat_pulse: 0.0,
+                            bar_pulse: 0.0,
+                            hue_shift: 0.0,
+                        };
+                        let frame = safety.apply(scanner.scan(&Terminal.render(&ctx)));
+                        assert_eq!(frame.report().status, SafetyStatus::Ok, "{words} at knob {knob}, step {step}");
+                        lit += frame.report().lit_points;
+                    }
+                    assert!(lit > 0, "{words} at knob {knob} never appears");
+                }
+            }
+        }
     }
 }
