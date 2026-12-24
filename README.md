@@ -1,6 +1,8 @@
 # endlaser
 
-Generative, music-driven laser shows: the app listens to music, detects tempo and beat, and creates matching laser effects live. You can play along over MIDI. It is meant for WiFi lasers such as the LaserCube.
+**Laser shows that follow the music.** endlaser is an open-source app for Mac and Windows. It listens to whatever your computer is playing, finds the tempo and the beat, and draws matching laser effects live: neon arenas, flights through wireframe mountains, your own text and SVG artwork, even a spinning fried egg. You can play along over MIDI, use several lasers together, or just watch the show in the built-in simulator, without any laser. It is meant for WiFi lasers such as the LaserCube.
+
+> **🤖 AI-generated.** This project is entirely AI-generated: the code, the tests and the documentation, including this page, were written by [Claude](https://claude.com/claude-code), an AI model made by Anthropic, following a human's ideas and instructions. AI makes mistakes, also in safety-critical code. Do not rely on it without checking it yourself, least of all with a real laser.
 
 > **Status: prototype.** The app can drive LaserCubes over the network. So far that has only been tested against a LaserCube made of software, **never with a real laser**. Follow [the steps for the first test](#a-real-laser).
 
